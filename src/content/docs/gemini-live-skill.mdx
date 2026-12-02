@@ -55,33 +55,40 @@ The 25 sections below render the complete, unabridged contents of `SKILL.md` dir
 | **WebSocket Path** | `/ws/google.ai.generativelanguage.{ver}.GenerativeService.BidiGenerateContent` | `/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent` |
 | **Auth Method** | Server: `?key=$GEMINI_API_KEY`; Browser/Mobile: short-lived ephemeral token (`client.auth_tokens.create`, §15) | `Authorization: Bearer $(gcloud auth print-access-token)` (Application Default Credentials) |
 | **Headers** | `Content-Type: application/json` | `Content-Type: application/json` |
-| **Current GA Models** | `models/gemini-3.8-live` (default low-latency), `models/gemini-3.8-live-extended-thinking` (background reasoning) | `projects/{PROJECT_ID}/locations/{REGION}/publishers/google/models/gemini-3.8-live`, `.../gemini-3.8-live-extended-thinking` |
+| **Current Production Models** | `models/gemini-4-live` (merged Talker-Only + optional Thinker-Talker, 40 Daikon + Extended Voice Library), `models/gemini-3.8-live` (default low-latency), `models/gemini-3.8-live-extended-thinking` (background reasoning) | `projects/{PROJECT_ID}/locations/{REGION}/publishers/google/models/gemini-3.8-live`, `.../gemini-3.8-live-extended-thinking` |
 | **Retiring Legacy Models** | `models/gemini-3.1-flash-live-preview` & `models/gemini-2.5-flash-native-audio-preview-12-2025` *(shut down November 17, 2026; migrate to `gemini-3.8-live`)* | `.../models/gemini-live-2.5-flash-native-audio` *(retires December 13, 2026; migrate to `gemini-3.8-live`)* |
 | **Usage Metadata Fidelity** | Includes a per-turn unattributed `prompt_token_count` residual on preview traces and can omit `thoughts_token_count` from `total_token_count` | Exact reconciliation (`prompt_token_count == Prompt_TEXT + Prompt_AUDIO`, `residual = 0`) and includes `thoughts_token_count` in `total_token_count` |
 
-### Protocol, Framing & Model Compatibility Invariants (`gemini-3.8-live` & `gemini-3.8-live-extended-thinking`)
+### Protocol, Framing & Model Compatibility Invariants (`gemini-4-live`, `gemini-3.8-live` & `gemini-3.8-live-extended-thinking`)
 
-When building on **Gemini 3.8 Live** (or migrating from retiring `gemini-3.1-flash-live-preview` / `gemini-live-2.5-flash-native-audio`), enforce these eight protocol invariants:
+When building on **Gemini 4 Live** or **Gemini 3.8 Live** (or migrating from retiring `gemini-3.1-flash-live-preview` / `gemini-live-2.5-flash-native-audio`), enforce these nine protocol invariants:
 
 1. **`response_modalities` Must Be Singleton `["AUDIO"]`**:
    - Never pass `["AUDIO", "TEXT"]` in `LiveConnectConfig`. Requesting dual modalities triggers an immediate WebSocket close with `1007 Invalid Argument`. Retrieve text transcripts via `input_audio_transcription` and `output_audio_transcription`.
-2. **`proactive_audio` & `enable_affective_dialog` Support (`3.8` & `2.5` Supported; `3.1` Unsupported)**:
-   - Both `gemini-3.8-live` and `gemini-3.8-live-extended-thinking` (as well as legacy `2.5`) support `proactivity=types.ProactivityConfig(proactive_audio=True)` and `enable_affective_dialog=True` on `v1beta` / `v1beta1`.
+2. **`proactive_audio` & `enable_affective_dialog` Support**:
+   - `gemini-4-live` supports `proactivity=types.ProactivityConfig(proactive_audio=True)` on AI Studio `v1beta`, while `enable_affective_dialog=True` and prompted custom voices (`voices.create` / `voice_...`) are unsupported (`1007`).
+   - Both `gemini-3.8-live` and `gemini-3.8-live-extended-thinking` (as well as legacy `2.5`) support both `proactivity=types.ProactivityConfig(proactive_audio=True)` and `enable_affective_dialog=True` on `v1beta` / `v1beta1`.
    - Retiring `gemini-3.1-flash-live-preview` did not support either feature and closed with `1007` when they were set.
 3. **Wire Format (`realtime_input` vs. `client_content`)**:
    - Use `send_realtime_input(audio=types.Blob(data=pcm, mime_type="audio/pcm;rate=16000"))` for continuous microphone PCM and `send_realtime_input(audio_stream_end=True)` when pausing or muting the microphone so server VAD flushes buffered audio cleanly.
-   - On `gemini-3.8-live` and `gemini-3.8-live-extended-thinking`, `send_client_content` is supported both for seeding initial history (`turn_complete=False`) and for appending mid-session turns or replacing `role="system"` instructions on Vertex AI (§22.C). Setting `turn_complete=True` interrupts active generation.
-4. **Thinking Configuration (`gemini-3.8-live` vs. `gemini-3.8-live-extended-thinking`)**:
+   - On `gemini-4-live`, `gemini-3.8-live`, and `gemini-3.8-live-extended-thinking`, `send_client_content` is supported for seeding initial history (`turn_complete=False`) and mid-session turns (and replacing `role="system"` instructions on Vertex AI, §22.C). When using frameworks like Pipecat `<=1.16.0` that inspect `version[0] == 3` to send a `send_realtime_input(text=" ")` kick after `send_client_content`, generalize the check to `version[0] >= 3` so `gemini-4-live` (`(4, 0)`) does not stay silent on initial greeting triggers.
+4. **Thinking Configuration (`gemini-4-live` Merged Routing vs. `gemini-3.8-live`)**:
+   - **`gemini-4-live` (AI Studio Merged Model)**: One model ID serves both modes dynamically based on `thinking_level`:
+     - **Omit `thinking_config` (or `thinking_level="minimal"`)**: Routes to low-latency **Talker-Only** mode (supports standard blocking or non-blocking tool calls).
+     - **`thinking_level` in `{"low", "medium", "high"}`**: Routes to background **Thinker-Talker** mode. Every custom `FunctionDeclaration` **must** set `behavior="NON_BLOCKING"`, every `FunctionResponse` **must omit `scheduling`** (passing `WHEN_IDLE`/`INTERRUPT` closes with `1007`), and turn completion must wait for `server_content.interaction_status == types.InteractionStatus.IDLE`.
    - **`gemini-3.8-live` (Default Low-Latency GA)**: Operates exclusively at minimal thinking for the fastest time-to-first-audio. **Omit `thinking_config` / `thinking_level` entirely** in `LiveConnectConfig`.
    - **`gemini-3.8-live-extended-thinking` (Background Reasoning GA)**: Supports configurable `thinking_level` (`"low"`, `"medium"`, `"high"`; defaults to `"HIGH"`), thought summaries (`include_thoughts=True`), and background tool planning while speaking natural conversational fillers. All custom `FunctionDeclaration` objects **must** set `behavior="NON_BLOCKING"`.
    - **Legacy Models**: `gemini-live-2.5-flash-native-audio` used `ThinkingConfig(thinking_budget=0)`; retiring `gemini-3.1-flash-live-preview` required `ThinkingConfig(thinking_level="minimal")`.
-5. **Tracking `interaction_status` on `gemini-3.8-live-extended-thinking`**:
-   - On `gemini-3.8-live-extended-thinking`, `turn_complete=True` marks the end of a spoken utterance (such as a conversational filler), **not** necessarily the end of background reasoning or asynchronous tool execution. Inspect `message.server_content.interaction_status` (`types.InteractionStatus.IN_PROGRESS` vs. `types.InteractionStatus.IDLE`; wire field `serverContent.interactionStatus`): treat the model turn as fully settled only when `sc.interaction_status == types.InteractionStatus.IDLE`.
-6. **S2ST Interpreter Mode vs. Conversational Agent Mode**:
+5. **Tracking `interaction_status` on Thinker-Talker Sessions (`gemini-4-live` with `low`/`medium`/`high` & `gemini-3.8-live-extended-thinking`)**:
+   - On Thinker-Talker sessions, `turn_complete=True` marks the end of a spoken utterance (such as a conversational filler), **not** necessarily the end of background reasoning or asynchronous tool execution. Inspect `message.server_content.interaction_status` (`types.InteractionStatus.IN_PROGRESS` vs. `types.InteractionStatus.IDLE`; wire field `serverContent.interactionStatus`): treat the model turn as fully settled only when `sc.interaction_status == types.InteractionStatus.IDLE`.
+6. **Gemini 4 Live Voice Library & Delivery Styles (AI Studio `v1beta`)**:
+   - `models/gemini-4-live` accepts the 40 Daikon preset voices (`Fola` default, `Arlo`, `Cleo`, `Zuri`, etc.), all 30 classic HD voices (`Aoede`, `Puck`, `Kore`, `Charon`, `Fenrir`, ...), **and** regional Extended Voice Library IDs discovered via `client.voices.list(language_code=["en-IN"], page_size=100)` (for example `en-in-concierge-2`, `en-in-csagent-4`, `hi-in-advisor-1`) directly inside `PrebuiltVoiceConfig(voice_name=...)`.
+   - Steer vocal style in the system prompt using plain prose (strip `[` / `]` brackets so native audio never speaks markup literally).
+7. **S2ST Interpreter Mode vs. Conversational Agent Mode**:
    - Do not combine `TranslationConfig` (continuous speech-to-speech simultaneous interpretation) with conversational system instructions or function calling. Keep unidirectional S2ST interpreter pipelines and interactive bidirectional voice agents strictly separate.
-7. **Session Lifecycle Rotation (10 to 15 min)**:
+8. **Session Lifecycle Rotation (10 to 15 min)**:
    - The server rotates WebSocket connections after 10 to 15 minutes (`goAway` followed by close) and emits `session_resumption_update` handles. Enable `SessionResumptionConfig` and reconnect automatically with `handle=latest_handle`.
-8. **Audio Formats & Setup Handshake ACK**:
+9. **Audio Formats & Setup Handshake ACK**:
    - **Input Audio (User to Gemini)**: PCM 16kHz 16-bit little-endian mono (`audio/pcm;rate=16000`).
    - **Output Audio (Gemini to Client)**: PCM 24kHz 16-bit little-endian mono (`audio/pcm;rate=24000`).
    - **Setup Handshake ACK**: Wait for `setupComplete` before streaming audio frames.
