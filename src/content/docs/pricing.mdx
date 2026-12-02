@@ -19,9 +19,9 @@ Understanding how Gemini Live bills for streaming audio and multi-turn context i
 
 ## 1. Official Gemini Live API rate card
 
-`gemini-3.8-live` and `gemini-3.8-live-extended-thinking` are the current GA Live API models (retiring `gemini-3.1-flash-live-preview` shuts down November 17, 2026 and shared the same text and audio rates; legacy Vertex AI `gemini-live-2.5-flash-native-audio` retires December 13, 2026):
+`gemini-4-live` (AI Studio merged Talker-Only + optional Thinker-Talker), `gemini-3.8-live`, and `gemini-3.8-live-extended-thinking` all share the same published Live API token rates (retiring `gemini-3.1-flash-live-preview` shuts down November 17, 2026 and shared the same text and audio rates; legacy Vertex AI `gemini-live-2.5-flash-native-audio` retires December 13, 2026):
 
-| Modality / Direction | Tokenization Rate | Gemini 3.8 Live & 3.8 Extended Thinking (per 1M) | Legacy Gemini 2.5 Native Audio (per 1M) | Effective Per-Minute Rate on 3.8 Live (Single Pass) |
+| Modality / Direction | Tokenization Rate | Gemini 4 Live, 3.8 Live & 3.8 Extended Thinking (per 1M) | Legacy Gemini 2.5 Native Audio (per 1M) | Effective Per-Minute Rate on 4 / 3.8 Live (Single Pass) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Text Input** (System prompt, tool declarations, `clientContent`) | Standard BPE tokens | **$0.75 / 1M** | **$0.50 / 1M** | N/A |
 | **Audio Input** (Caller speech + carried played model audio) | ~25 tok/sec (1,500 tok/min; budget ~27.8 tok/sec / ~1,668 tok/min as a conservative planning figure) | **$3.00 / 1M** | **$3.00 / 1M** | **~$0.0050 / min** (~1,668 tokens/min) |
