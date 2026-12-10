@@ -3,6 +3,7 @@ title: Architecture
 description: The duplex streaming model, turn lifecycle, interruptions, and session resumption.
 ---
 
+import ArchitectureStepper from '../../components/ArchitectureStepper.astro';
 import DuplexFlow from '../../components/DuplexFlow.astro';
 import BargeIn from '../../components/BargeIn.astro';
 import SessionLifecycle from '../../components/SessionLifecycle.astro';
@@ -20,6 +21,10 @@ import OneMinute from '../../components/OneMinute.astro';
 Gemini Live is **stateful and bidirectional**. Four concepts govern every production voice session: two input channels, the turn lifecycle, interruptions, and session resumption.
 
 ## Continuous conversation over a single socket
+
+Step through all four stages of a live session (handshake, full-duplex streaming, instant barge-in, and seamless 10-minute session resumption):
+
+<ArchitectureStepper />
 
 <DuplexFlow />
 

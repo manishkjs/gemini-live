@@ -4,8 +4,6 @@ import starlight from '@astrojs/starlight';
 
 // Deployed as a GitHub Pages *project* site:
 //   https://manishkjs.github.io/gemini-live/
-// If you later move to a custom domain, set `site` to that domain,
-// change `base` to '/', and add a `public/CNAME` file.
 export default defineConfig({
   site: 'https://manishkjs.github.io',
   base: '/gemini-live',
@@ -15,9 +13,10 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: 'Gemini Live for Developers',
+      title: 'Gemini Live',
       description:
         'Build production-grade, low-latency, interruptible voice agents on the Gemini Live API.',
+      tableOfContents: false,
       social: [
         {
           icon: 'github',
@@ -25,72 +24,46 @@ export default defineConfig({
           href: 'https://github.com/manishkjs/gemini-live',
         },
       ],
-      customCss: ['./src/styles/custom.css'],
-      head: [
-        {
-          tag: 'script',
-          attrs: {
-            src: '/gemini-live/sidebar-resizer.js',
-            defer: true,
-          },
-        },
-      ],
+      customCss: ['@fontsource-variable/inter', './src/styles/custom.css'],
+      components: {
+        ThemeProvider: './src/components/overrides/ThemeProvider.astro',
+        ThemeSelect: './src/components/overrides/ThemeSelect.astro',
+        Header: './src/components/overrides/Header.astro',
+        Sidebar: './src/components/overrides/Sidebar.astro',
+      },
       sidebar: [
         {
-          label: 'Start here',
+          label: 'Core guide',
           items: [
             { label: 'Executive overview', slug: 'executive-overview' },
-          ],
-        },
-        {
-          label: 'Guides',
-          items: [
             { label: 'Getting started', slug: 'getting-started' },
-            { label: 'Voice Studio', slug: 'voice-playground' },
-            { label: 'Gemini Live Skill', slug: 'gemini-live-skill' },
-          ],
-        },
-        {
-          label: 'Concepts',
-          items: [
             { label: 'Architecture', slug: 'architecture' },
-            { label: 'Configuration reference', slug: 'gemini-live-configuration' },
-            {
-              label: 'Audio engineering',
-              items: [
-                { label: 'Capture, buffers & backpressure', slug: 'audio-engineering' },
-                { label: 'Noise, background speech & VAD', slug: 'audio-engineering/noise-and-vad' },
-              ],
-            },
+            { label: 'Audio engineering', slug: 'audio-engineering' },
             { label: 'Tools & function calling', slug: 'tools' },
+            { label: 'Pricing & tokenomics', slug: 'pricing' },
+            { label: 'Optimization patterns', slug: 'optimization' },
+            { label: 'Prompt engineering', slug: 'prompt-optimization' },
+            { label: 'Latency & pre-warming', slug: 'latency-and-telemetry' },
+            { label: 'Evaluating Gemini Live', slug: 'evaluation' },
+          ],
+        },
+        {
+          label: 'Deep dives & reference',
+          collapsed: false,
+          items: [
+            { label: 'Configuration reference', slug: 'gemini-live-configuration' },
+            { label: 'Noise, background speech & VAD', slug: 'audio-engineering/noise-and-vad' },
             { label: 'Choosing a framework', slug: 'frameworks' },
-          ],
-        },
-        {
-          label: 'Economics & Optimization',
-          items: [
-            { label: 'Telephony pricing & tokenomics', slug: 'pricing' },
-            { label: 'Pricing calculator', slug: 'pricing-calculator' },
-            {
-              label: 'Optimization patterns',
-              items: [
-                { label: 'Overview (All 4 Pillars)', slug: 'optimization' },
-                { label: 'Pillar 1: Sliding window', slug: 'optimization/sliding-window' },
-                { label: 'Pillar 2: Prompt cards & tools', slug: 'optimization/prompt-cards' },
-                { label: 'Pillar 3: Lossless fact pruning', slug: 'optimization/history-pruning' },
-                { label: 'Pillar 4: Cached TTS', slug: 'optimization/cached-tts' },
-              ],
-            },
-            { label: 'How to write a better prompt', slug: 'prompt-optimization' },
-            { label: 'Prompt engineering (deep dive)', slug: 'prompt-engineering' },
-          ],
-        },
-        {
-          label: 'Operate',
-          items: [
-            { label: 'Latency & telemetry', slug: 'latency-and-telemetry' },
             { label: 'Deployment', slug: 'deployment' },
             { label: 'Troubleshooting', slug: 'troubleshooting' },
+            { label: 'Pricing calculator', slug: 'pricing-calculator' },
+            { label: 'Voice Studio', slug: 'voice-playground' },
+            { label: 'Prompt deep dive', slug: 'prompt-engineering' },
+            { label: 'Pillar 1: Sliding window', slug: 'optimization/sliding-window' },
+            { label: 'Pillar 2: Prompt cards & tools', slug: 'optimization/prompt-cards' },
+            { label: 'Pillar 3: Lossless fact pruning', slug: 'optimization/history-pruning' },
+            { label: 'Pillar 4: Cached TTS', slug: 'optimization/cached-tts' },
+            { label: 'Agent Skill (SKILL.md)', slug: 'gemini-live-skill' },
           ],
         },
       ],

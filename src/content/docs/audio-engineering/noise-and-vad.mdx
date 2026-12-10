@@ -5,6 +5,7 @@ description: Every option for handling fan noise, traffic, background voices, sp
 
 import { Aside } from '@astrojs/starlight/components';
 import OneMinute from '../../../components/OneMinute.astro';
+import EvalAudioWorkbench from '../../../components/EvalAudioWorkbench.astro';
 
 <OneMinute
   what="What to do about fan noise, traffic, other people talking, speakerphone echo, and coughs, layer by layer from the microphone to the prompt."
@@ -16,6 +17,10 @@ import OneMinute from '../../../components/OneMinute.astro';
 Native audio models hear the raw waveform. A ceiling fan, a television in the next room, or the agent's own voice leaking out of a mobile speakerphone all arrive on the same 16 kHz PCM stream as the caller. Because no single setting fixes all three, you need to match the defense to the kind of noise on the line.
 
 ## 1. Match the fix to the noise type
+
+Listen to how the same spoken sentence changes across clean studio capture, overlapping background speech, and an 8 kHz phone line:
+
+<EvalAudioWorkbench mode="walk" />
 
 | Noise type | Examples | What fixes it | What does NOT fix it |
 | :--- | :--- | :--- | :--- |
