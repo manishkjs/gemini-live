@@ -7,11 +7,19 @@ import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
 
 const { sidebar } = Astro.locals.starlightRoute;
 const coreGroup = sidebar.find((item) => item.type === 'group' && item.label === 'Core guide');
-const refGroup = sidebar.find((item) => item.type === 'group' && item.label !== 'Core guide');
+const blogGroup = sidebar.find((item) => item.type === 'group' && item.label === 'Engineering blog');
+const refGroup = sidebar.find(
+  (item) => item.type === 'group' && item.label !== 'Core guide' && item.label !== 'Engineering blog',
+);
 
 const coreLinks =
   coreGroup && coreGroup.type === 'group'
     ? coreGroup.entries.filter((e) => e.type === 'link')
+    : [];
+
+const blogLinks =
+  blogGroup && blogGroup.type === 'group'
+    ? blogGroup.entries.filter((e) => e.type === 'link')
     : [];
 
 const refLinks =
@@ -56,6 +64,25 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
         </li>
       ))}
     </ol>
+
+    {blogLinks.length > 0 && (
+      <div class="gl-ref-section">
+        <div class="gl-rail-subhead">Engineering blog</div>
+        <ul class="gl-ref-list">
+          {blogLinks.map((entry) => (
+            <li>
+              <a
+                href={entry.href}
+                aria-current={entry.isCurrent ? 'page' : undefined}
+                class:list={['gl-ref-link', { 'is-active': entry.isCurrent }]}
+              >
+                {entry.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
 
     {refLinks.length > 0 && (
       <div class="gl-ref-section">
@@ -299,6 +326,13 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
     margin-top: 1.15rem;
     padding-top: 0.9rem;
     border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .gl-rail-subhead {
+    padding: 0.2rem 0.6rem 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 550;
+    color: var(--gl-text-muted);
   }
 
   .gl-ref-summary {

@@ -48,6 +48,17 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Engineering blog',
+          collapsed: false,
+          items: [
+            { label: 'All posts', slug: 'blog' },
+            {
+              label: 'We Blamed the LLM. It Was the Plumbing.',
+              slug: 'blog/we-blamed-the-llm-it-was-the-plumbing',
+            },
+          ],
+        },
+        {
           label: 'Deep dives & reference',
           collapsed: false,
           items: [

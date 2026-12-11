@@ -10,7 +10,8 @@
     "sync-skill": "node scripts/sync-skill.mjs",
     "check-skill": "node scripts/sync-skill.mjs --check",
     "sync-eval": "node scripts/sync-eval-md.mjs",
-    "prebuild": "node scripts/sync-skill.mjs --check && node scripts/sync-eval-md.mjs --check",
+    "sync-blog": "node scripts/sync-blog-md.mjs",
+    "prebuild": "node scripts/sync-skill.mjs --check && node scripts/sync-eval-md.mjs --check && node scripts/sync-blog-md.mjs --check",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
