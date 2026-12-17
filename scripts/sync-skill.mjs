@@ -32,7 +32,7 @@ const skillMdxPath = path.join(siteRoot, 'src', 'content', 'docs', 'gemini-live-
 
 const MDX_HEADER = `---
 title: "Agent Skill (SKILL.md)"
-description: "Complete 26-section production engineering reference and downloadable SKILL.md for coding agents building on the Gemini Live API."
+description: "Complete 27-section production engineering reference and downloadable SKILL.md for coding agents building on the Gemini Live API."
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -41,7 +41,7 @@ import OneMinute from '../../components/OneMinute.astro';
 <OneMinute
   what="The whole engineering reference as a single file your coding agent (Claude Code, Cursor, Gemini CLI, Windsurf) can load so it follows these rules automatically."
   why="It turns this site from reading material into guardrails your engineers' tools enforce while they write code."
-  number="26 sections in one downloadable file."
+  number="27 sections in one downloadable file."
   decide="Whether to make this file part of your team's standard agent setup."
 />
 
@@ -49,10 +49,10 @@ import OneMinute from '../../components/OneMinute.astro';
   <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
     <div>
       <span class="badge badge-blue">DROP-IN AGENT SKILL</span>
-      <span class="badge badge-green">26 PRODUCTION SECTIONS</span>
+      <span class="badge badge-green">27 PRODUCTION SECTIONS</span>
       <h3 style="margin: 0.5rem 0 0.25rem 0;">Install in Claude Code, Cursor, Gemini CLI, or Windsurf</h3>
       <p style="margin: 0; font-size: 0.92rem; color: var(--gl-text-secondary);">
-        Save <code>SKILL.md</code> to <code>.agents/skills/gemini-live/SKILL.md</code> or <code>~/.gemini/config/skills/gemini-live/SKILL.md</code> so your coding agent automatically enforces all 26 Gemini Live protocol, audio, tool-calling, token-optimization, and infrastructure invariants.
+        Save <code>SKILL.md</code> to <code>.agents/skills/gemini-live/SKILL.md</code> or <code>~/.gemini/config/skills/gemini-live/SKILL.md</code> so your coding agent automatically enforces all 27 Gemini Live protocol, audio, tool-calling, caching, token-optimization, and infrastructure invariants.
       </p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
@@ -73,7 +73,7 @@ curl -fsSL https://manishkjs.github.io/gemini-live/SKILL.md \\
 \`\`\`
 
 <Aside type="tip" title="Single Source of Truth (Zero Duplication)">
-The 26 sections below render the complete, unabridged contents of \`SKILL.md\` directly on this page for fast browsing and search. Click **Download Full SKILL.md** above to grab the raw Markdown file with YAML frontmatter for your agent's skill directory.
+The 27 sections below render the complete, unabridged contents of \`SKILL.md\` directly on this page for fast browsing and search. Click **Download Full SKILL.md** above to grab the raw Markdown file with YAML frontmatter for your agent's skill directory.
 </Aside>
 
 ---
@@ -96,7 +96,7 @@ function renderPublicSkill(rawSkill) {
     'Production engineering guide for building, debugging, and optimizing real-time',
   );
   out = out.replace(
-    /\s*Use ONLY when authoring external customer-facing[\s\S]*?use gemini-live-internal\./,
+    /\s*Use\s+ONLY\s+when\s+authoring\s+external\s+customer-facing[\s\S]*?use\s+gemini-live-internal\./,
     ' Use whenever building, debugging, reviewing, or optimizing real-time voice or multimodal agents on the Gemini Live API.',
   );
   out = out.replace(

@@ -18,7 +18,7 @@
 - [Evaluating Gemini Live (raw Markdown)](https://manishkjs.github.io/gemini-live/evaluation.md): Machine-readable Markdown mirror of the evaluation guide.
 
 ## Reference & Tools
-- [Agent Skill (SKILL.md)](https://manishkjs.github.io/gemini-live/SKILL.md): Complete 26-section production engineering specification for coding agents.
+- [Agent Skill (SKILL.md)](https://manishkjs.github.io/gemini-live/SKILL.md): Complete 27-section production engineering specification for coding agents (includes Gemini Live 1 & Duplex 1 95%-discount implicit prefix caching).
 - [Configuration reference](https://manishkjs.github.io/gemini-live/gemini-live-configuration/): Every wire envelope, setup field, voice anchor, and modality rule.
 - [Choosing a framework](https://manishkjs.github.io/gemini-live/frameworks/): Direct google-genai SDK, Google ADK, LiveKit Agents, and Pipecat trade-offs.
 - [Deployment](https://manishkjs.github.io/gemini-live/deployment/): Cloud Run and GKE stateful WebSocket settings with session affinity.
