@@ -13,9 +13,10 @@ const shouldRenderSearch =
   config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 
 const { sidebar, hasSidebar } = Astro.locals.starlightRoute;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const currentPath = Astro.url.pathname;
 const isBlogRoute = currentPath.includes('/blog');
-const isHomeRoute = currentPath === '/gemini-live/' || currentPath === '/gemini-live';
+const isHomeRoute = currentPath === `${base}/` || currentPath === base || currentPath === '/';
 const isDocsRoute = !isBlogRoute && !isHomeRoute;
 const coreGroup = sidebar.find((item) => item.type === 'group' && item.label === 'Core guide');
 const coreItems =
@@ -31,17 +32,17 @@ const nextCore =
 
 <div class:list={['gl-header', { 'has-sidebar': hasSidebar }]}>
   <div class="gl-header-left">
-    <a href="/gemini-live/" class="gl-brand">Gemini Live</a>
+    <a href={`${base}/`} class="gl-brand">Gemini Live</a>
     <nav class="gl-top-nav" aria-label="Primary sections">
       <a
-        href="/gemini-live/executive-overview/"
+        href={`${base}/executive-overview/`}
         class:list={['gl-top-link', { 'is-active': isDocsRoute }]}
         aria-current={isDocsRoute ? 'page' : undefined}
       >
         Guides
       </a>
       <a
-        href="/gemini-live/blog/"
+        href={`${base}/blog/`}
         class:list={['gl-top-link', { 'is-active': isBlogRoute }]}
         aria-current={isBlogRoute ? 'page' : undefined}
       >

@@ -9,6 +9,7 @@ interface Props {
   mode: 'cwr-cards' | 'crawl' | 'walk' | 'run';
 }
 const { mode } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // Measured 20-bar normalized RMS peaks from public/audio/eval/{clean,background-speech,phone-line}.mp3
 const barsClean = [4, 26, 24, 34, 22, 29, 17, 28, 18, 17, 23, 16, 15, 10, 5, 4, 7, 23, 27, 21];
@@ -83,7 +84,7 @@ const barsPhone = [4, 26, 18, 31, 21, 33, 16, 34, 17, 16, 19, 14, 17, 6, 5, 4, 6
           <line x1={8 + i * 10.6} y1={21 - h / 2.1} x2={8 + i * 10.6} y2={21 + h / 2.1} class="eaw-g" />
         ))}
       </svg>
-      <button type="button" class="eaw-play-btn" data-play-src="/gemini-live/audio/eval/clean.mp3" data-default-label="Play clean clip" aria-pressed="false">
+      <button type="button" class="eaw-play-btn" data-play-src={`${base}/audio/eval/clean.mp3`} data-default-label="Play clean clip" aria-pressed="false">
         <span class="eaw-play-ico" aria-hidden="true">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 14,8 3,14"/></svg>
         </span>
@@ -101,7 +102,7 @@ const barsPhone = [4, 26, 18, 31, 21, 33, 16, 34, 17, 16, 19, 14, 17, 6, 5, 4, 6
           <line x1={6 + i * 9.8} y1={22 - h / 2.1} x2={6 + i * 9.8} y2={22 + h / 2.1} class="eaw-g" />
         ))}
       </svg>
-      <button type="button" class="eaw-play-btn" data-play-src="/gemini-live/audio/eval/clean.mp3" data-default-label="Clean audio" aria-pressed="false">
+      <button type="button" class="eaw-play-btn" data-play-src={`${base}/audio/eval/clean.mp3`} data-default-label="Clean audio" aria-pressed="false">
         <span class="eaw-play-ico" aria-hidden="true">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 14,8 3,14"/></svg>
         </span>
@@ -116,7 +117,7 @@ const barsPhone = [4, 26, 18, 31, 21, 33, 16, 34, 17, 16, 19, 14, 17, 6, 5, 4, 6
           <line x1={6 + i * 9.8} y1={22 - h / 2.1} x2={6 + i * 9.8} y2={22 + h / 2.1} class={i >= 13 && i <= 16 ? 'eaw-m' : 'eaw-g'} />
         ))}
       </svg>
-      <button type="button" class="eaw-play-btn" data-play-src="/gemini-live/audio/eval/background-speech.mp3" data-default-label="Background speech" aria-pressed="false">
+      <button type="button" class="eaw-play-btn" data-play-src={`${base}/audio/eval/background-speech.mp3`} data-default-label="Background speech" aria-pressed="false">
         <span class="eaw-play-ico" aria-hidden="true">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 14,8 3,14"/></svg>
         </span>
@@ -131,7 +132,7 @@ const barsPhone = [4, 26, 18, 31, 21, 33, 16, 34, 17, 16, 19, 14, 17, 6, 5, 4, 6
           <line x1={6 + i * 9.8} y1={22 - h / 2.1} x2={6 + i * 9.8} y2={22 + h / 2.1} class="eaw-g-soft" />
         ))}
       </svg>
-      <button type="button" class="eaw-play-btn" data-play-src="/gemini-live/audio/eval/phone-line.mp3" data-default-label="Phone line" aria-pressed="false">
+      <button type="button" class="eaw-play-btn" data-play-src={`${base}/audio/eval/phone-line.mp3`} data-default-label="Phone line" aria-pressed="false">
         <span class="eaw-play-ico" aria-hidden="true">
           <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 14,8 3,14"/></svg>
         </span>
@@ -175,7 +176,7 @@ const barsPhone = [4, 26, 18, 31, 21, 33, 16, 34, 17, 16, 19, 14, 17, 6, 5, 4, 6
       <span class="eaw-ev">usageMetadata</span>
     </div>
 
-    <button type="button" class="eaw-run-play" data-play-src="/gemini-live/audio/eval/run-sample.mp3" data-default-label="Play walkthrough clip" aria-pressed="false">
+    <button type="button" class="eaw-run-play" data-play-src={`${base}/audio/eval/run-sample.mp3`} data-default-label="Play walkthrough clip" aria-pressed="false">
       <span class="eaw-run-circle" aria-hidden="true">
         <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor"><polygon points="4,2 14,8 4,14"/></svg>
       </span>

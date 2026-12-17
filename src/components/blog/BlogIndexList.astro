@@ -12,9 +12,11 @@ interface BlogPostSummary {
   metrics: ReadonlyArray<{ value: string; label: string }>;
 }
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const POSTS: readonly BlogPostSummary[] = [
   {
-    slug: '/gemini-live/blog/we-blamed-the-llm-it-was-the-plumbing/',
+    slug: `${base}/blog/we-blamed-the-llm-it-was-the-plumbing/`,
     date: 'December 2026',
     readTime: '9 min read',
     tag: 'Performance & Telephony',
@@ -73,7 +75,7 @@ const POSTS: readonly BlogPostSummary[] = [
               <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
             </svg>
           </a>
-          <a href="/gemini-live/latency-and-telemetry/" class="bl-related-link">
+          <a href={`${base}/latency-and-telemetry/`} class="bl-related-link">
             Related: Latency &amp; pre-warming guide
           </a>
         </div>

@@ -1,12 +1,16 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { resolveSiteBase } from './scripts/base-path.mjs';
 
-// Deployed as a GitHub Pages *project* site:
-//   https://manishkjs.github.io/gemini-live/
+// Deployed as a GitHub Pages *project* site.
+// Base path auto-resolves from DOCS_BASE or GITHUB_REPOSITORY (e.g. /gemini-live
+// or /gemini_live_pipecat) so every deployment loads its own self-contained CSS/JS.
+const siteBase = resolveSiteBase(process.env, '/gemini-live');
+
 export default defineConfig({
   site: 'https://manishkjs.github.io',
-  base: '/gemini-live',
+  base: siteBase,
   vite: {
     server: { allowedHosts: process.env.DEV_ALLOWED_HOSTS?.split(',') ?? true },
     preview: { allowedHosts: process.env.DEV_ALLOWED_HOSTS?.split(',') ?? true },
