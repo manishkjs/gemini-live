@@ -171,8 +171,9 @@ export function verifyDist({
     const relPage = path.relative(distDir, htmlFile);
     const html = fs.readFileSync(htmlFile, 'utf8');
     const { stylesheets, assets } = extractHtmlAssets(html);
+    const isMetaRefreshRedirect = /<meta\b[^>]*http-equiv=["']refresh["'][^>]*>/i.test(html);
 
-    if (relPage !== '404.html' && stylesheets.length === 0) {
+    if (relPage !== '404.html' && !isMetaRefreshRedirect && stylesheets.length === 0) {
       errors.push(`${relPage}: missing <link rel="stylesheet"> (page would render unstyled).`);
     }
 

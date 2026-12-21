@@ -76,6 +76,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 href={entry.href}
                 aria-current={entry.isCurrent ? 'page' : undefined}
                 class:list={['gl-ref-link', { 'is-active': entry.isCurrent }]}
+                {...entry.attrs}
               >
                 {entry.label}
               </a>

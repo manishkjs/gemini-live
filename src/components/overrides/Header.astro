@@ -15,9 +15,8 @@ const shouldRenderSearch =
 const { sidebar, hasSidebar } = Astro.locals.starlightRoute;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const currentPath = Astro.url.pathname;
-const isBlogRoute = currentPath.includes('/blog');
 const isHomeRoute = currentPath === `${base}/` || currentPath === base || currentPath === '/';
-const isDocsRoute = !isBlogRoute && !isHomeRoute;
+const isDocsRoute = !isHomeRoute;
 const coreGroup = sidebar.find((item) => item.type === 'group' && item.label === 'Core guide');
 const coreItems =
   coreGroup && coreGroup.type === 'group'
@@ -42,9 +41,10 @@ const nextCore =
         Guides
       </a>
       <a
-        href={`${base}/blog/`}
-        class:list={['gl-top-link', { 'is-active': isBlogRoute }]}
-        aria-current={isBlogRoute ? 'page' : undefined}
+        href="https://manishkjs.substack.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="gl-top-link"
       >
         Blog
       </a>

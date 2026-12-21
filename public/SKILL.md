@@ -1812,7 +1812,7 @@ When a Gemini Live voice agent stalls before answering, the model is rarely the 
         --no-cpu-throttling --cpu-boost --session-affinity \
         --set-env-vars="OPENBLAS_NUM_THREADS=1"
       ```
-    - Full measured walkthrough with 9 interactive visualizers: `https://manishkjs.github.io/gemini-live/blog/we-blamed-the-llm-it-was-the-plumbing/`.
+    - Full measured walkthrough (published on Substack): `https://manishkjs.substack.com/p/we-blamed-the-llm-it-was-the-plumbing`.
 
 ---
 

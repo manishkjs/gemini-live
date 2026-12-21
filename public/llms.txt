@@ -24,7 +24,6 @@
 - [Deployment](https://manishkjs.github.io/gemini-live/deployment/): Cloud Run and GKE stateful WebSocket settings with session affinity.
 - [Troubleshooting](https://manishkjs.github.io/gemini-live/troubleshooting/): 1006/1007/1008 close codes, echo loops, and greeting recovery.
 
-## Engineering Blog
-- [Engineering Blog Index](https://manishkjs.github.io/gemini-live/blog/): Production engineering write-ups and measured latency studies for Gemini Live, Cascade STT-LLM-TTS, and PSTN telephony.
-- [We Blamed the LLM. It Was the Plumbing.](https://manishkjs.github.io/gemini-live/blog/we-blamed-the-llm-it-was-the-plumbing/): Plain-English teardown of 10 non-model voice optimizations across startup warmup, shared ONNX pools, OAuth/SSL caching, RAM voice caching, narrowband PSTN VAD recovery, Cascade greeting guards, persistent telephony TLS pools, and parallel browser connect.
-- [We Blamed the LLM. It Was the Plumbing. (raw Markdown)](https://manishkjs.github.io/gemini-live/blog/we-blamed-the-llm-it-was-the-plumbing.md): Machine-readable Markdown mirror of Blog Post #1.
+## Engineering Blog (Substack)
+- [Engineering Blog (Substack)](https://manishkjs.substack.com/): Production engineering write-ups and measured latency studies for Gemini Live, Cascade STT-LLM-TTS, and PSTN telephony.
+- [We Blamed the LLM. It Was the Plumbing.](https://manishkjs.substack.com/p/we-blamed-the-llm-it-was-the-plumbing): Plain-English teardown of 10 non-model voice optimizations across startup warmup, shared ONNX pools, OAuth/SSL caching, RAM voice caching, narrowband PSTN VAD recovery, Cascade greeting guards, persistent telephony TLS pools, and parallel browser connect.

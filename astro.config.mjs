@@ -55,10 +55,15 @@ export default defineConfig({
           label: 'Engineering blog',
           collapsed: false,
           items: [
-            { label: 'All posts', slug: 'blog' },
+            {
+              label: 'All posts (Substack)',
+              link: 'https://manishkjs.substack.com/',
+              attrs: { target: '_blank', rel: 'noopener noreferrer' },
+            },
             {
               label: 'We Blamed the LLM. It Was the Plumbing.',
-              slug: 'blog/we-blamed-the-llm-it-was-the-plumbing',
+              link: 'https://manishkjs.substack.com/p/we-blamed-the-llm-it-was-the-plumbing',
+              attrs: { target: '_blank', rel: 'noopener noreferrer' },
             },
           ],
         },

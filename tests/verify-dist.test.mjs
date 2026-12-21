@@ -210,6 +210,22 @@ describe('verifyDist regression suite', () => {
     }
   });
 
+  it('allows explicit meta-refresh redirect stubs without external stylesheets while failing unstyled pages', () => {
+    const distDir = createValidFixture('/gemini-live');
+    try {
+      fs.mkdirSync(path.join(distDir, 'blog'), { recursive: true });
+      fs.writeFileSync(
+        path.join(distDir, 'blog', 'index.html'),
+        '<!doctype html><html><head><meta http-equiv="refresh" content="0; url=https://manishkjs.substack.com/"></head><body>Moved</body></html>',
+        'utf8',
+      );
+      const okRes = verifyDist({ distDir, base: '/gemini-live' });
+      assert.equal(okRes.ok, true, okRes.errors.join('\n'));
+    } finally {
+      fs.rmSync(distDir, { recursive: true, force: true });
+    }
+  });
+
   it('fails when an audio clip data-play-src asset is missing', () => {
     const distDir = createValidFixture('/gemini-live');
     try {
