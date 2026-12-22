@@ -25,15 +25,15 @@ By combining the first three pillars across the call lifecycle, you flatten quad
 
 <div class="hero-card">
   <span class="badge badge-blue">Key Architectural Takeaways</span>
-  <h3>Two rules that save the most tokens on multi-step calls</h3>
+  <h3>Three rules that save the most tokens on multi-step calls</h3>
   <p>
     <strong>1. Replace instructions in place, don't stack cards in history:</strong> A prompt card sent as a <code>role="user"</code> turn or inside a tool result stays in conversation history and is billed again on every later turn (<code>2,493 tokens/turn</code> after 3 swaps). Sending it as a system instruction (<code>session.send_context_update()</code> or Vertex AI <code>role="system"</code>) overwrites the old card in place (<code>783 tokens/turn</code>) and survives 5,000-token sliding-window compaction.
   </p>
   <p>
-    <strong>2. Swap per-card tools and instructions with no reconnect (on <code>gemini-3.8-live</code>):</strong> Starting in <code>google-genai 2.32.0</code>, <code>await session.send_context_update(system_instruction=..., tools=...)</code> replaces both the declared <code>tools</code> list and <code>systemInstruction</code> in place on <code>gemini-3.8-live</code>. See <a href="/gemini-live/optimization/prompt-cards/#video-walkthrough">Pillar 2: Dynamic Prompt Cards &amp; Per-Card Tools</a> for the 4m 42s voiced video walkthrough and 8-card flight-booking breakdown.
+    <strong>2. Load step-by-step instructions &amp; tools on demand (on uncached <code>gemini-3.8-live</code>):</strong> Starting in <code>google-genai 2.32.0</code>, <code>await session.send_context_update(system_instruction=..., tools=...)</code> replaces both the declared <code>tools</code> list and <code>systemInstruction</code> in place without reconnecting (you can even start with a single <code>find_tools</code> helper and load domain tools only when needed). Because each update replaces the full list, always repeat core identity/safety rules plus every still-needed tool, and re-apply the active card on reconnect. See <a href="/gemini-live/optimization/prompt-cards/#video-walkthrough">Pillar 2: Dynamic Prompt Cards &amp; Per-Card Tools</a> for the 4m 42s voiced video walkthrough and 8-card breakdown.
   </p>
   <p>
-    <strong>3. Running <code>gemini-live-1</code> or <code>gemini-live-duplex-1</code>? Protect the 95% implicit prefix cache:</strong> Unlike 2.5 and 3.x Live, <code>gemini-live-1</code> and <code>gemini-live-duplex-1</code> include automatic 95%-discount implicit caching. Keep static rules and canonicalized tool schemas laminated at the top, append dynamic state at the tail, avoid mid-call <code>context_update</code> prefix swaps, and raise <code>SlidingWindow</code> to <code>16,000 / 12,800</code>. See <a href="/gemini-live/pricing/#3-implicit-prefix-caching-by-model-generation">Implicit prefix caching benchmarks &amp; rules</a>.
+    <strong>3. Running <code>gemini-live-1</code> or <code>gemini-live-duplex-1</code>? Protect the 95% implicit prefix cache:</strong> Unlike uncached 2.5 and 3.x Live, <code>gemini-live-1</code> and <code>gemini-live-duplex-1</code> include automatic 95%-discount implicit caching. Mutating instructions or tools mid-call invalidates that prefix cache, so keep static rules and canonicalized tool schemas fixed at the top, append dynamic state at the tail, gate <code>send_context_update</code> to uncached <code>3.8 Live</code>, and raise <code>SlidingWindow</code> to <code>16,000 / 12,800</code>. See <a href="/gemini-live/pricing/#3-implicit-prefix-caching-by-model-generation">Implicit prefix caching benchmarks &amp; rules</a>.
   </p>
 </div>
 
@@ -72,3 +72,84 @@ By combining the first three pillars across the call lifecycle, you flatten quad
 | <span id="pillar-2-dynamic-prompt-cards--phase-gates-the-silent-conductor">[Pillar 2: Prompt Cards &amp; Tools](/gemini-live/optimization/prompt-cards/)</span> | Paying for all phase prompts &amp; all tool schemas on every turn | `send_context_update` or `role="system"` in-place replacement | `783 tok/turn` vs. `2,493` stacked; `93 to 768` tool tok (or `0` on farewell) vs. `1,326` |
 | <span id="pillar-3-lossless-history-pruning--session-rotation">[Pillar 3: Lossless Fact Pruning](/gemini-live/optimization/history-pruning/)</span> | Caller details from Turn 1 lost when `SlidingWindow` trims audio | `<60-token` `FactStore` synced into `systemInstruction` | Retains Turn-1 facts in `<60` text tokens (`$0.75/1M` on `3.8`, `$0.50/1M` on legacy `2.5`) after audio eviction |
 | <span id="pre-speech-compliance-guardrails-200ms-jitter-buffer">[Pillar 4: Cached TTS &amp; Guardrails](/gemini-live/optimization/cached-tts/)</span> | Paying `$12/1M` + `$3/1M` carried audio for identical greetings | Seed `role="model"` text turn + stream cached 24kHz PCM | `$0.0078` saved per 10-turn call (`$780` per 100k calls) |
+
+---
+
+## Session Setup Optimizations (`LiveConnectConfig`)
+
+Beyond the four pillars, three session-start config fields cut wasted silence tokens, boost domain-name speech recognition, and unlock per-persona cost attribution without changing your call flow.
+
+```python
+from google.genai import types
+
+config = types.LiveConnectConfig(
+    response_modalities=[types.Modality.AUDIO],
+    # 1. Exclude inter-turn silence explicitly instead of relying on model defaults
+    realtime_input_config=types.RealtimeInputConfig(
+        turn_coverage="TURN_INCLUDES_ONLY_ACTIVITY",
+    ),
+    # 2. Bias Vertex AI input ASR toward unusual brand/product terms (session start only)
+    input_audio_transcription=types.AudioTranscriptionConfig(
+        language_codes=["en-IN"],
+        custom_vocabulary=["QwikPay", "Xylotek"],
+    ),
+    # 3. Tag calls for Cloud Billing cost attribution (google-genai >= 2.33.0; zero PII!)
+    labels={
+        "persona": "billing",
+        "mode": "live",
+        "app_version": "v12",
+    },
+)
+```
+
+### 1. Explicit `turn_coverage` to exclude silence (`RealtimeInputConfig`)
+
+Set `realtime_input_config=types.RealtimeInputConfig(turn_coverage="TURN_INCLUDES_ONLY_ACTIVITY")` explicitly instead of leaving `TURN_COVERAGE_UNSPECIFIED`:
+
+- **Why explicit beats default:** Published docs note that Gemini 2.5 defaults to `TURN_INCLUDES_ONLY_ACTIVITY`, while Gemini 3.1+ defaults to `TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO`. Setting `TURN_INCLUDES_ONLY_ACTIVITY` explicitly ensures silence between turns is excluded from turn history on audio-only calls (especially when using server-side VAD). Always verify the token delta before and after with `usage_metadata`.
+- **Client-side gating gotcha on Vertex AI:** On Vertex AI / Agent Platform where `audio_stream_end` is not accepted on Live, if your client gates microphone frames locally, keep sending a short trailing stretch of silence (or an explicit manual `activity_end` signal) after the caller stops speaking so the server knows the turn is complete.
+
+### 2. Custom vocabulary biasing (`AudioTranscriptionConfig.custom_vocabulary`)
+
+On Vertex AI `input_audio_transcription`, pass `custom_vocabulary=["QwikPay", "Xylotek", ...]` alongside `language_codes=["en-IN"]`:
+
+- **Limits and scope:** Accepts up to `1,000` terms, with the best accuracy typically at `<= 100` unusual domain terms (brands, product SKUs, medicine names, internal jargon). Avoid adding everyday common words.
+- **Replaces `adaptation_phrases`:** `custom_vocabulary` supersedes the deprecated `adaptation_phrases` field and **must be set at session start** (it cannot be changed mid-call via `send_context_update`).
+- **Not interchangeable with system instructions:** Listing rare brand or drug names in `system_instruction` does not apply the same ASR acoustic biasing. Because `custom_vocabulary` is documented for input transcription accuracy, benchmark separately whether your agent's spoken replies also improve on your target terms.
+
+### 3. Per-call billing labels (`LiveConnectConfig.labels`)
+
+Attach low-cardinality metadata tags with `labels={"persona": "billing", "mode": "live", "app_version": "v12"}`:
+
+- **Cloud label rules (strict, zero PII):** Keys must start with a lowercase letter; both keys and values must be `<= 63` characters using only lowercase letters, digits, underscores (`_`), and dashes (`-`). Never put caller phone numbers, emails, user IDs, or any PII in labels.
+- **SDK availability & chargeback verification:** Supported in `google-genai >= 2.33.0` (Python) and `@google/genai >= 2.31.0` (JavaScript/TypeScript). Confirm that labels appear in your Cloud Billing export before relying on them for automated chargeback, and continue logging per-turn `usage_metadata` alongside them.
+
+:::tip[Reference pattern: explicit-match setup-rejection fallback]
+In our `gemini_live_pipecat` reference implementation, items 1 to 3 (along with SDK upgrades below) are wrapped in an explicit-match setup-rejection fallback: if a specific model or endpoint rejects `turn_coverage`, `custom_vocabulary`, or `labels` during the WebSocket setup handshake, only the rejected field is dropped on retry while keeping all other optimizations active.
+:::
+
+---
+
+## Python SDK Version Matrix (`google-genai`)
+
+We recommend **`google-genai >= 3.4.0`** for Python production voice backends so you get non-blocking async token refresh alongside all Live optimization features:
+
+| Minimum Version | Key Live / Production Capability |
+| :--- | :--- |
+| **`2.1.0`** | `behavior="BLOCKING"` tool declarations for pausing speech around critical actions |
+| **`2.2.0`** | `history_config` support on Live sessions |
+| **`2.13.0`** | `AudioTranscriptionConfig.custom_vocabulary` for Vertex AI ASR biasing |
+| **`2.32.0`** | Typed `session.send_context_update(...)` for mid-call instruction and tool swaps |
+| **`2.33.0`** | `LiveConnectConfig.labels` for per-call Cloud Billing attribution |
+| **`3.0.0`** | Default HTTP client moved from `httpx` to `httpx2` (**requires Python 3.11+**) |
+| **`3.2.0`** | `client.decisions` API support |
+| **`3.4.0`** *(Recommended)* | Non-blocking async credential/token refresh so OAuth refresh never stalls concurrent calls on the event loop |
+
+---
+
+## Production Quality & Cost Hygiene Checklist
+
+- **Return structured empty tool results (`retryable: False`):** Never return a bare empty list or silent stub when a lookup finds nothing. Return a clear structured payload such as `{"status": "no_results", "retryable": False, "message": "No slots this week. Offer next Monday."}` so the model stops burning 2 to 5x retry loops in a single turn. Mark critical write or payment tools `behavior="BLOCKING"` and make them idempotent against barge-in cancellation (see [Tools -> Stop redundant tool sweeps](/gemini-live/tools/#stop-redundant-tool-sweeps-on-empty-lookups-retryable-false)).
+- **Default multimodal video to low resolution:** For video or screen sharing, set `media_resolution="MEDIA_RESOLUTION_LOW"` unless your workflow specifically reads fine print, receipts, or serial numbers (`MEDIA_RESOLUTION_HIGH`).
+- **Skip costly or redundant flags on `gemini-3.8-live`:** Do not turn on proactive video blindly (it can raise video input costs significantly), and remove legacy `enable_affective_dialog` or `proactivity` flags where proactive audio is already active by default on `3.8 Live`.
+- **Use an adaptive playback jitter buffer on web and mobile only:** Start with a `~200 ms` playout reserve and clear it immediately on caller interruption to smooth choppy web/mobile WebSocket audio (see [Audio engineering](/gemini-live/audio-engineering/)). Remember this adds playout latency and is not applicable to telephony providers, which manage their own RTP/media jitter buffers.
